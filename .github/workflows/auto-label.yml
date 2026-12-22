@@ -71,12 +71,12 @@ jobs:
               `type: ${selectedType.toLowerCase()}`,
               ...products
                 .filter(p => selectedPlugins.includes(p))
-                .map(p => `plugin: ${p}`)
+                .map(p => `Plugin: ${p}`)
             ];
 
             const managed = [
               ...types.map(t => `type: ${t.toLowerCase()}`),
-              ...products.map(p => `plugin: ${p}`),
+              ...products.map(p => `Plugin: ${p}`),
               'bug'
             ];
 
