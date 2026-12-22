@@ -1,4 +1,5 @@
 name: Label Edwiser plugin issues
+
 on:
   issues:
     types: [opened, edited, reopened]
@@ -6,47 +7,135 @@ on:
 permissions:
   issues: write
 
+concurrency:
+  group: edwiser-label-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
 jobs:
   label:
     runs-on: ubuntu-latest
+
     steps:
-      - name: Sync plugin labels from issue form
+      - name: Sync issue type and plugin labels
         uses: actions/github-script@v7
         with:
           script: |
             const { owner, repo } = context.repo;
             const issue_number = context.issue.number;
+
             const products = [
-              'RemUI', 'Page Builder', 'Video Format', 'Advanced Block',
-              'Site Importer', 'Rapid Grader', 'Nudge', 'Edwiser Bridge', 'Other'
+              'Edwiser RemUI',
+              'Edwiser Page Builder',
+              'Edwiser Advanced Block',
+              'Edwiser Page Builder Filter',
+              'Edwiser Video Format',
+              'Edwiser Video Activity',
+              'Edwiser Site Importer',
+              'Edwiser Rapid Grader',
+              'Edwiser Nudge',
+              'Edwiser Bridge',
+              'Edwiser App Manager',
+              'Edwiser AI Insights',
+              'Edwiser Store',
+              'Edwiser Localizer',
+              'Other'
             ];
-            // Read the latest issue body, not a possibly stale event payload.
-            const { data: issue } = await github.rest.issues.get({ owner, repo, issue_number });
+
+            const types = ['Bug', 'Suggestion', 'Feedback'];
+
+            const { data: issue } = await github.rest.issues.get({
+              owner, repo, issue_number
+            });
+
             const body = issue.body || '';
-            const section = body.match(/^### Affected Plugins\s*\n([\s\S]*?)(?=^### |$(?![\s\S]))/m);
-            if (!section) { core.info('No affected plugins section; skipping.'); return; }
-            const selected = section[1].trim().split(/\s*,\s*|\n/).map(s => s.trim().replace(/^[-*]\s+/, ''));
-            const wanted = products.filter(p => selected.includes(p)).map(p => `plugin: ${p}`);
-            // Ignore blank or unrecognized form values rather than removing labels.
-            if (!wanted.length) { core.info('No recognized plugins; skipping.'); return; }
-            const current = issue.labels.map(l => typeof l === 'string' ? l : l.name);
-            const managed = products.map(p => `plugin: ${p}`);
+
+            function getSection(heading) {
+              const regex = new RegExp(
+                `^### ${heading}[ \\t]*\\r?\\n([\\s\\S]*?)(?=^### |$(?![\\s\\S]))`,
+                'm'
+              );
+              return body.match(regex)?.[1]?.trim() || '';
+            }
+
+            const selectedType = getSection('Issue Type');
+            const selectedPlugins = getSection('Plugins')
+              .split(/,|\n/)
+              .map(s => s.trim().replace(/^[-*]\s+/, ''));
+
+            if (!types.includes(selectedType)) {
+              core.info('No valid issue type found.');
+              return;
+            }
+
+            const wanted = [
+              `type: ${selectedType.toLowerCase()}`,
+              ...products
+                .filter(p => selectedPlugins.includes(p))
+                .map(p => `plugin: ${p}`)
+            ];
+
+            const managed = [
+              ...types.map(t => `type: ${t.toLowerCase()}`),
+              ...products.map(p => `plugin: ${p}`),
+              'bug'
+            ];
+
+            const current = issue.labels.map(l =>
+              typeof l === 'string' ? l : l.name
+            );
+
             for (const name of wanted) {
               try {
-                await github.rest.issues.getLabel({ owner, repo, name });
+                await github.rest.issues.getLabel({
+                  owner, repo, name
+                });
               } catch (e) {
                 if (e.status !== 404) throw e;
+
+                let color = '1D76DB';
+
+                if (name === 'type: bug') color = 'D73A4A';
+                if (name === 'type: suggestion') color = 'A2EEEF';
+                if (name === 'type: feedback') color = 'D4C5F9';
+
                 try {
-                  await github.rest.issues.createLabel({ owner, repo, name, color: '1D76DB' });
+                  await github.rest.issues.createLabel({
+                    owner, repo, name, color
+                  });
                 } catch (createError) {
                   if (createError.status !== 422) throw createError;
-                  // Another run may have created it concurrently.
-                  await github.rest.issues.getLabel({ owner, repo, name });
+                  await github.rest.issues.getLabel({
+                    owner, repo, name
+                  });
                 }
               }
             }
-            const add = wanted.filter(name => !current.includes(name));
-            if (add.length) await github.rest.issues.addLabels({ owner, repo, issue_number, labels: add });
-            for (const name of managed.filter(n => current.includes(n) && !wanted.includes(n))) {
-              await github.rest.issues.removeLabel({ owner, repo, issue_number, name });
+
+            const add = wanted.filter(n => !current.includes(n));
+
+            if (add.length) {
+              await github.rest.issues.addLabels({
+                owner, repo, issue_number, labels: add
+              });
+            }
+
+            for (const name of managed) {
+              if (current.includes(name) && !wanted.includes(name)) {
+                await github.rest.issues.removeLabel({
+                  owner, repo, issue_number, name
+                });
+              }
+            }
+
+            const cleanTitle = issue.title.replace(
+              /^(?:\[(?:Bug|Suggestion|Feedback)\]:?\s*)+/i,
+              ''
+            );
+
+            const newTitle = `[${selectedType}]: ${cleanTitle}`;
+
+            if (issue.title !== newTitle) {
+              await github.rest.issues.update({
+                owner, repo, issue_number, title: newTitle
+              });
             }
