@@ -10,18 +10,24 @@ body:
       description: Select all plugins involved in the issue.
       multiple: true
       options:
-        - RemUI
-        - Page Builder
-        - Video Format
-        - Advanced Block
-        - Site Importer
-        - Rapid Grader
-        - Nudge
+        - Edwiser RemUI
+        - Edwiser Page Builder
+        - Edwiser Advanced Block
+        - Edwiser Page Builder Filter
+        - Edwiser Video Format
+        - Edwiser Video Activity
+        - Edwiser Site Importer
+        - Edwiser Rapid Grader
+        - Edwiser Nudge
         - Edwiser Bridge
+        - Edwiser App Manager
+        - Edwiser AI Insights
+        - Edwiser Store
+        - Edwiser Localizer
         - Other
     validations:
       required: true
-  - type: textarea
+  - type: input
     id: plugin-versions
     attributes:
       label: Plugin Versions
