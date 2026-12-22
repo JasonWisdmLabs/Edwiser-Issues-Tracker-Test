@@ -1,8 +1,17 @@
 name: Edwiser Plugin Issue
 description: Report an issue with an Edwiser plugin
-title: "[Bug]: "
-labels: ["bug"]
 body:
+  - type: dropdown
+    id: issue-type
+    attributes:
+      label: Issue Type
+      description: What would you like to report?
+      options:
+        - Bug
+        - Suggestion
+        - Feedback
+    validations:
+      required: true
   - type: dropdown
     id: plugin
     attributes:
@@ -57,8 +66,6 @@ body:
         1. Go to...
         2. Click on...
         3. Observe the issue...
-    validations:
-      required: true
   - type: textarea
     id: expected
     attributes:
