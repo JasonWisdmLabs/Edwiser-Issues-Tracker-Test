@@ -6,7 +6,7 @@ body:
   - type: dropdown
     id: plugin
     attributes:
-      label: Affected Plugins
+      label: Plugins
       description: Select all plugins involved in the issue.
       multiple: true
       options:
@@ -63,8 +63,3 @@ body:
     id: expected
     attributes:
       label: Expected Behaviour
-  - type: textarea
-    id: screenshots
-    attributes:
-      label: Screenshots or Screen Recordings
-      description: Attach relevant files here. Remove sensitive information first.
