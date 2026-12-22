@@ -1,0 +1,64 @@
+name: Edwiser Plugin Issue
+description: Report an issue with an Edwiser plugin
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: plugin
+    attributes:
+      label: Affected Plugins
+      description: Select all plugins involved in the issue.
+      multiple: true
+      options:
+        - RemUI
+        - Page Builder
+        - Video Format
+        - Advanced Block
+        - Site Importer
+        - Rapid Grader
+        - Nudge
+        - Edwiser Bridge
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: plugin-versions
+    attributes:
+      label: Plugin Versions
+      description: List the version of each affected plugin.
+      placeholder: "RemUI: 5.3.1; Page Builder: 5.0.2"
+    validations:
+      required: true
+  - type: input
+    id: moodle-version
+    attributes:
+      label: Moodle Version
+      placeholder: "Example: 5.2"
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Issue Description
+      description: Describe the issue. Do not include passwords or personal data.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1. Go to...
+        2. Click on...
+        3. Observe the issue...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected Behaviour
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots or Screen Recordings
+      description: Attach relevant files here. Remove sensitive information first.
